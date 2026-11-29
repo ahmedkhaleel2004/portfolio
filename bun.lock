@@ -31,6 +31,9 @@
       },
     },
   },
+  "patchedDependencies": {
+    "@opennextjs/aws@4.2.0": "patches/@opennextjs%2Faws@4.2.0.patch",
+  },
   "overrides": {
     "@babel/core": "7.29.7",
     "dompurify": "3.4.17",
