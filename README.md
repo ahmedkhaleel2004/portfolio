@@ -32,6 +32,10 @@ build time and ships with the Worker's static files.
   managed in the Cloudflare zone `ahmedkhaleel.com`: the proxied records for
   the bare domain and `www` send every request to the Worker's routes.
 - **Roll back a deploy:** `bunx wrangler rollback`.
+- **Patch:** `patches/` fixes a cookie import in `@opennextjs/aws` that made
+  every request with a cookie crash. Drop it once upstream fixes that. CI
+  builds the Worker and loads it with a cookie (`scripts/smoke-worker.sh`), so
+  an update that brings the crash back can't merge.
 
 The Vercel project `portfolio` still builds every push and is the fallback:
 the DNS records still name Vercel's addresses behind Cloudflare. To go back
