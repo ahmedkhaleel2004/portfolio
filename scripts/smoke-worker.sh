@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Runs the built Worker locally and loads the home page with and without a
+# cookie. Returning visitors always send cookies, and a dependency update once
+# made every such request crash while cookie-less checks still passed.
+set -euo pipefail
+PORT=8799
+LOG=$(mktemp)
+bunx wrangler dev --local --port "$PORT" >"$LOG" 2>&1 &
+PID=$!
+trap 'kill $PID 2>/dev/null || true' EXIT
+for _ in $(seq 1 60); do
+  curl -s -o /dev/null "http://localhost:$PORT/" && break
+  sleep 1
+done
+fail=0
+for cookie in "" "ph_test=1; foo=bar"; do
+  code=$(curl -s -o /dev/null -w '%{http_code}' ${cookie:+-H "Cookie: $cookie"} "http://localhost:$PORT/")
+  echo "GET / cookie='${cookie}' -> $code"
+  [ "$code" = "200" ] || fail=1
+done
+if [ "$fail" = 1 ]; then
+  cat "$LOG"
+  exit 1
+fi

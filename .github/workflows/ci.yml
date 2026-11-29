@@ -27,3 +27,9 @@ jobs:
 
       - name: Run checks
         run: bun run check
+
+      - name: Build the Worker
+        run: bun run cf:build
+
+      - name: Load the built Worker with and without cookies
+        run: ./scripts/smoke-worker.sh
