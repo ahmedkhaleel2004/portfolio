@@ -40,13 +40,10 @@
     "wrangler": "4.168.0"
   },
   "overrides": {
-    "@babel/core": "7.29.7",
-    "dompurify": "3.4.17",
+    "@babel/core": "7.29.13",
+    "dompurify": "3.5.0",
     "flatted": "3.4.4",
     "js-yaml": "4.3.2",
-    "typescript-eslint": "8.72.0"
-  },
-  "patchedDependencies": {
-    "@opennextjs/aws@4.2.0": "patches/@opennextjs%2Faws@4.2.0.patch"
+    "typescript-eslint": "8.74.0"
   }
 }

@@ -32,10 +32,9 @@ build time and ships with the Worker's static files.
   managed in the Cloudflare zone `ahmedkhaleel.com`: the proxied records for
   the bare domain and `www` send every request to the Worker's routes.
 - **Roll back a deploy:** `bunx wrangler rollback`.
-- **Patch:** `patches/` fixes a cookie import in `@opennextjs/aws` that made
-  every request with a cookie crash. Drop it once upstream fixes that. CI
-  builds the Worker and loads it with a cookie (`scripts/smoke-worker.sh`), so
-  an update that brings the crash back can't merge.
+- **Cookie smoke test:** CI builds the Worker and loads it with a cookie
+  (`scripts/smoke-worker.sh`). An `@opennextjs/aws` update once made every
+  request with a cookie crash, so an update that brings that back can't merge.
 
 ## Dependency updates
 
