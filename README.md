@@ -36,6 +36,8 @@ build time and ships with the Worker's static files.
   (`scripts/smoke-worker.sh`). An `@opennextjs/aws` update once made every
   request with a cookie crash, so an update that brings that back can't merge.
 
+## Vercel fallback
+
 The Vercel project `portfolio` still builds every push and is the fallback:
 the DNS records still name Vercel's addresses behind Cloudflare. To go back
 to it, switch those two records to "DNS only" in Cloudflare, or set the
