@@ -64,8 +64,8 @@ export const viewport: Viewport = {
   ],
 };
 
+// Variable font: real 500/600/700 instead of faux bold on headings.
 const robotoMono = Roboto_Mono({
-  weight: "400",
   subsets: ["latin"],
   display: "swap",
   variable: "--font-roboto-mono",
@@ -78,7 +78,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={robotoMono.variable}>
-      <body className="min-h-screen">
+      <body className="min-h-screen antialiased">
         <div className="mx-auto mt-5 max-w-3xl sm:mt-10 sm:flex">
           {children}
         </div>

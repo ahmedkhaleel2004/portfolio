@@ -79,6 +79,57 @@ body {
   color: inherit;
 }
 
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+html:not(:has(.old-portfolio)) {
+  ::selection {
+    background-color: color-mix(in oklab, var(--accent) 35%, transparent);
+    color: var(--fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+/* Accent-underlined text links: room under the text, warm up on hover. */
+.link {
+  text-decoration-line: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition:
+    color 150ms ease,
+    text-decoration-color 150ms ease,
+    scale 150ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--accent);
+  }
+
+  /* The row under the cursor lifts its summary, tying it to the card. */
+  [data-preview] .row-dim {
+    transition: color 150ms ease;
+  }
+
+  [data-preview]:hover .row-dim {
+    color: var(--fg);
+  }
+}
+
+@keyframes preview-swap {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Hide scrollbar for Chrome, Safari and Opera */
 ::-webkit-scrollbar {
   display: none;

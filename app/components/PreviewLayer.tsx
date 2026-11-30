@@ -26,6 +26,8 @@ const TRIGGER_SELECTOR = "[data-preview]";
 const CLOSE_DELAY_MS = 90;
 const CURSOR_OFFSET = 16;
 const VIEWPORT_PADDING = 16;
+// Time constant for the card easing after the cursor.
+const FOLLOW_MS = 45;
 
 /**
  * One shared hover card for every row with a `data-preview` id. Rows stay
@@ -46,25 +48,69 @@ export default function PreviewLayer({
   const frameRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
 
-  const place = () => {
+  // Where the card sits right now; it eases toward the cursor target.
+  const currentRef = useRef<{ x: number; y: number } | null>(null);
+  const flippedRef = useRef(false);
+  const lastFrameRef = useRef(0);
+  const reduceMotionRef = useRef(false);
+
+  const target = () => {
+    const { width, height } = sizeRef.current;
+    const { x: cx, y: cy } = anchorRef.current;
+    const x = Math.min(
+      Math.max(VIEWPORT_PADDING, cx + CURSOR_OFFSET),
+      window.innerWidth - width - VIEWPORT_PADDING,
+    );
+    // Sit above the cursor; flip below when there isn't room, so the card
+    // never covers the row being hovered.
+    const above = cy - height - CURSOR_OFFSET;
+    const flipped = above < VIEWPORT_PADDING;
+    const y = flipped
+      ? Math.min(cy + CURSOR_OFFSET, window.innerHeight - height - VIEWPORT_PADDING)
+      : above;
+    return { x, y, flipped };
+  };
+
+  // Called from rAF (with a timestamp) or directly from event handlers.
+  const place = (frameTime?: number) => {
+    const now = frameTime ?? window.performance.now();
     frameRef.current = null;
     const node = positionRef.current;
     if (!node) return;
 
-    const { width, height } = sizeRef.current;
-    const x = Math.min(
-      Math.max(VIEWPORT_PADDING, anchorRef.current.x + CURSOR_OFFSET),
-      window.innerWidth - width - VIEWPORT_PADDING,
-    );
-    const y = Math.min(
-      Math.max(VIEWPORT_PADDING, anchorRef.current.y - height - CURSOR_OFFSET),
-      window.innerHeight - height - VIEWPORT_PADDING,
-    );
+    const next = target();
+    const current = currentRef.current;
+    const snap =
+      !current ||
+      !activeIdRef.current ||
+      reduceMotionRef.current ||
+      next.flipped !== flippedRef.current;
+    flippedRef.current = next.flipped;
+    node.dataset.flipped = next.flipped ? "true" : "false";
+
+    let x = next.x;
+    let y = next.y;
+    if (!snap) {
+      // Frame-rate independent smoothing: a light trail, not a lag.
+      const dt = Math.min(now - lastFrameRef.current, 64);
+      const t = 1 - Math.exp(-dt / FOLLOW_MS);
+      x = current.x + (next.x - current.x) * t;
+      y = current.y + (next.y - current.y) * t;
+      if (Math.abs(next.x - x) > 0.1 || Math.abs(next.y - y) > 0.1) {
+        frameRef.current = requestAnimationFrame(place);
+      } else {
+        x = next.x;
+        y = next.y;
+      }
+    }
+    lastFrameRef.current = now;
+    currentRef.current = { x, y };
     node.style.transform = `translate3d(${x}px, ${y}px, 0)`;
   };
 
   const schedulePlace = () => {
     if (frameRef.current === null) {
+      lastFrameRef.current = performance.now();
       frameRef.current = requestAnimationFrame(place);
     }
   };
@@ -87,6 +133,7 @@ export default function PreviewLayer({
       closeTimerRef.current = null;
     }
     activeIdRef.current = null;
+    currentRef.current = null;
     setOpen(false);
   };
 
@@ -104,14 +151,23 @@ export default function PreviewLayer({
     if (!node) return;
     const observer = new ResizeObserver(() => {
       sizeRef.current = { width: node.offsetWidth, height: node.offsetHeight };
+      // New content changes the height; jump to the new spot, don't glide.
+      currentRef.current = null;
+      if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
       place();
     });
     observer.observe(node);
     return () => observer.disconnect();
+    // place only touches refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     const media = window.matchMedia(PREVIEW_QUERY);
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    reduceMotionRef.current = motion.matches;
+    const handleMotion = () => (reduceMotionRef.current = motion.matches);
+    motion.addEventListener("change", handleMotion);
 
     const triggerAt = (target: EventTarget | null) =>
       target instanceof Element
@@ -123,8 +179,11 @@ export default function PreviewLayer({
       anchorRef.current = { x: event.clientX, y: event.clientY };
       const trigger = triggerAt(event.target);
       if (trigger) {
+        const opening = activeIdRef.current === null;
         show(trigger.dataset.preview!);
-        schedulePlace();
+        // Place before the card turns visible so it never flashes elsewhere.
+        if (opening) place();
+        else schedulePlace();
       } else {
         hide();
       }
@@ -144,8 +203,9 @@ export default function PreviewLayer({
       if (!trigger || !trigger.hasAttribute("tabindex")) return;
       const rect = trigger.getBoundingClientRect();
       anchorRef.current = { x: rect.left, y: rect.top + rect.height / 2 };
+      currentRef.current = null;
       show(trigger.dataset.preview!);
-      schedulePlace();
+      place();
     };
 
     const handleFocusOut = () => hide(true);
@@ -166,6 +226,7 @@ export default function PreviewLayer({
     window.addEventListener("scroll", handleScroll, { passive: true });
 
     return () => {
+      motion.removeEventListener("change", handleMotion);
       document.removeEventListener("pointermove", handlePointerMove);
       document.removeEventListener("mouseout", handleLeaveWindow);
       document.removeEventListener("focusin", handleFocusIn);
@@ -227,17 +288,20 @@ export default function PreviewLayer({
   return (
     <div
       ref={positionRef}
-      className="pointer-events-none fixed top-0 left-0 z-[9999] hidden w-96 md:block"
+      className="group/preview font-body pointer-events-none fixed top-0 left-0 z-[9999] hidden w-96 md:block"
       style={{ transform: "translate3d(-9999px, 0, 0)" }}
     >
       <div
         role="tooltip"
         aria-hidden={!open}
         data-open={open || undefined}
-        className="bg-card ring-card-ring invisible origin-bottom-left scale-[0.97] rounded-lg p-5 opacity-0 shadow-(--card-shadow) ring-1 transition-[opacity,scale,visibility] duration-100 ease-out ring-inset data-open:visible data-open:scale-100 data-open:opacity-100 data-open:duration-150 data-open:ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:scale-100 motion-reduce:transition-none"
+        className="bg-card ring-card-ring invisible origin-bottom-left scale-[0.97] group-data-[flipped=true]/preview:origin-top-left rounded-lg p-5 opacity-0 shadow-(--card-shadow) ring-1 transition-[opacity,scale,visibility] duration-100 ease-out ring-inset data-open:visible data-open:scale-100 data-open:opacity-100 data-open:duration-150 data-open:ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:scale-100 motion-reduce:transition-none"
       >
         {item && (
-          <>
+          <div
+            key={activeId}
+            className="animate-[preview-swap_120ms_ease-out] motion-reduce:animate-none"
+          >
             <div className="mb-3">
               <h3 className="text-base font-semibold">{item.title}</h3>
               {item.subtitle && (
@@ -280,7 +344,7 @@ export default function PreviewLayer({
                 )}
               </div>
             )}
-          </>
+          </div>
         )}
       </div>
     </div>

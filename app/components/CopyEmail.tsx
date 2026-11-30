@@ -5,9 +5,13 @@ import { siteConfig } from "@/lib/site";
 
 type CopyStatus = "idle" | "copied" | "failed";
 
+const VISIBLE_MS = 1600;
+
 const CopyEmail = () => {
   const timeoutRef = useRef<number | null>(null);
   const [status, setStatus] = useState<CopyStatus>("idle");
+  // Keeps the last message on screen while it fades out.
+  const [message, setMessage] = useState("");
 
   useEffect(
     () => () => {
@@ -19,21 +23,23 @@ const CopyEmail = () => {
   );
 
   const handleCopy = async () => {
+    let next: CopyStatus;
     try {
       await navigator.clipboard.writeText(siteConfig.email);
-      setStatus("copied");
+      next = "copied";
     } catch {
-      setStatus("failed");
+      next = "failed";
     }
+    setStatus(next);
+    setMessage(next === "copied" ? "copied" : "copy failed");
 
     if (timeoutRef.current !== null) {
       window.clearTimeout(timeoutRef.current);
     }
-
     timeoutRef.current = window.setTimeout(() => {
       setStatus("idle");
       timeoutRef.current = null;
-    }, 1500);
+    }, VISIBLE_MS);
   };
 
   return (
@@ -42,15 +48,18 @@ const CopyEmail = () => {
         type="button"
         onClick={handleCopy}
         aria-label="Copy email address"
-        className="text-email decoration-accent cursor-pointer hover:underline"
+        className="link text-email inline-block cursor-pointer active:scale-[0.97]"
       >
         {siteConfig.email}
       </button>
-      {status !== "idle" && (
-        <span role="status" className="text-tagline ml-2 text-xs">
-          {status === "copied" ? "copied" : "copy failed"}
-        </span>
-      )}
+      <span
+        role="status"
+        data-show={status !== "idle" || undefined}
+        className="text-tagline ml-2 inline-block translate-y-0.5 text-xs opacity-0 blur-[2px] transition-[opacity,translate,filter] duration-150 ease-out data-show:translate-y-0 data-show:opacity-100 data-show:blur-none data-show:duration-200 data-show:ease-(--ease-out) motion-reduce:translate-y-0 motion-reduce:blur-none"
+      >
+        {status !== "idle" ? message : ""}
+        <span aria-hidden="true">{status === "idle" ? message : ""}</span>
+      </span>
     </span>
   );
 };
