@@ -18,9 +18,9 @@
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
     "@fortawesome/free-brands-svg-icons": "^7.3.1",
     "@fortawesome/react-fontawesome": "^3.5.0",
-    "@opennextjs/cloudflare": "1.20.19",
-    "next": "^16.4.6",
-    "posthog-js": "^1.455.4",
+    "@opennextjs/cloudflare": "1.20.20",
+    "next": "^16.5.0",
+    "posthog-js": "^1.457.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-icons": "^5.7.0"
@@ -31,18 +31,18 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "eslint": "9.39.5",
-    "eslint-config-next": "^16.4.6",
+    "eslint-config-next": "^16.5.0",
     "postcss": "^8.5.34",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
-    "wrangler": "4.168.0"
+    "wrangler": "4.171.0"
   },
   "overrides": {
-    "@babel/core": "7.29.13",
-    "dompurify": "3.5.0",
-    "flatted": "3.4.4",
+    "@babel/core": "7.29.17",
+    "dompurify": "3.5.1",
+    "flatted": "3.5.1",
     "js-yaml": "4.3.2",
     "typescript-eslint": "8.74.0"
   }
