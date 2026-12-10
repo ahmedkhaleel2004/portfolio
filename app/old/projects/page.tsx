@@ -3,7 +3,7 @@ import Link from "next/link";
 const projects = [
   {
     title: "GitDiagram",
-    desc: "Turn any GitHub repository into an interactive architecture diagram or a narrated explainer video. 750,000+ users, 19.5k+ stars.",
+    desc: "Instantly visualize any GitHub repository as an interactive diagram. 750,000+ users, 19.5k+ stars.",
     link: "https://gitdiagram.com",
   },
   {
