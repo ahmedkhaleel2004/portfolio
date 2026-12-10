@@ -1,5 +1,6 @@
 import type { StaticImageData } from "next/image";
 import gitdiagramImage from "@/public/gitdiagram.png";
+import gitdiagramDarkImage from "@/public/gitdiagram-dark.png";
 import blitztreeImage from "@/public/blitztree.png";
 import deependImage from "@/public/deepend.png";
 import intellexImage from "@/public/intellex.jpeg";
@@ -15,16 +16,19 @@ export interface Project {
   summary: string;
   link: string;
   image?: StaticImageData;
+  /** Shown instead of `image` when the page is dark. */
+  imageDark?: StaticImageData;
   video?: { src: string; width: number; height: number };
 }
 
 export const projects: Project[] = [
   {
     title: "GitDiagram",
-    desc: "Instantly visualize any GitHub repository as an interactive diagram. 500,000+ users, 18k+ stars.",
-    summary: "Visualize any codebase, 500k+ users, 18k+ stars",
+    desc: "Turn any GitHub repository into an interactive architecture diagram or a narrated explainer video. 750,000+ users, 19.5k+ stars.",
+    summary: "Visualize any codebase, 750k+ users, 19.5k+ stars",
     link: "https://gitdiagram.com",
     image: gitdiagramImage,
+    imageDark: gitdiagramDarkImage,
   },
   {
     title: "BlitzTree",

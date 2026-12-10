@@ -9,6 +9,8 @@ export type PreviewMedia =
       srcSet?: string;
       width: number;
       height: number;
+      /** The same picture for a dark page. */
+      dark?: { src: string; srcSet?: string };
     }
   | { type: "video"; src: string; width: number; height: number };
 
@@ -22,6 +24,7 @@ export interface PreviewItem {
 const PREVIEW_QUERY =
   "(min-width: 768px) and (hover: hover) and (pointer: fine)";
 const TRIGGER_SELECTOR = "[data-preview]";
+const LIGHT_QUERY = "(prefers-color-scheme: light)";
 // Grace period so crossing the gap between two rows doesn't close the card.
 const CLOSE_DELAY_MS = 90;
 const CURSOR_OFFSET = 16;
@@ -251,10 +254,14 @@ export default function PreviewLayer({
       for (const { media } of Object.values(items)) {
         if (!media) continue;
         if (media.type === "image") {
+          const picked =
+            media.dark && !window.matchMedia(LIGHT_QUERY).matches
+              ? media.dark
+              : media;
           const image = new Image();
           image.decoding = "async";
-          if (media.srcSet) image.srcset = media.srcSet;
-          image.src = media.src;
+          if (picked.srcSet) image.srcset = picked.srcSet;
+          image.src = picked.src;
           image.decode().catch(() => {});
           warmed.push(image);
         } else {
@@ -317,7 +324,25 @@ export default function PreviewLayer({
                   aspectRatio: `${item.media.width} / ${item.media.height}`,
                 }}
               >
-                {item.media.type === "image" ? (
+                {item.media.type === "image" && item.media.dark ? (
+                  // The page is dark unless the system prefers light (globals.css).
+                  <picture key={activeId} className="block h-full w-full">
+                    <source
+                      media={LIGHT_QUERY}
+                      srcSet={item.media.srcSet ?? item.media.src}
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={item.media.dark.src}
+                      srcSet={item.media.dark.srcSet}
+                      width={item.media.width}
+                      height={item.media.height}
+                      alt=""
+                      decoding="async"
+                      className="block h-full w-full"
+                    />
+                  </picture>
+                ) : item.media.type === "image" ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     key={activeId}

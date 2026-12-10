@@ -79,6 +79,15 @@ projects.forEach((project, index) => {
       width: PREVIEW_MEDIA_WIDTH,
       height,
     };
+    if (project.imageDark) {
+      const { props: dark } = getImageProps({
+        src: project.imageDark,
+        alt: "",
+        width: PREVIEW_MEDIA_WIDTH,
+        height,
+      });
+      media.dark = { src: dark.src, srcSet: dark.srcSet };
+    }
   } else if (project.video) {
     media = { type: "video", ...project.video };
   }

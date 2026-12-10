@@ -16,7 +16,7 @@ export const positions: Position[] = [
     title: "Founder",
     company: "GitDiagram",
     date: "Jan. 2025 - Present",
-    desc: "Instantly visualize any GitHub repository as an interactive diagram. 500,000+ users, 18k+ stars.",
+    desc: "Turn any GitHub repository into an interactive architecture diagram or a narrated explainer video. 750,000+ users, 19.5k+ stars.",
   },
   {
     title: "Software Engineer Intern",
