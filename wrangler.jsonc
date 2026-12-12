@@ -28,6 +28,7 @@
   "images": {
     "binding": "IMAGES",
   },
+  "version_metadata": { "binding": "VERSION" },
   "rules": [
     { "type": "Text", "globs": ["**/BUILD_ID", "**/*.html"], "fallthrough": true },
   ],

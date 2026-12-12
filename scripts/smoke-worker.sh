@@ -34,3 +34,8 @@ for path in /old /old/about /old/projects /old/experience; do
 done
 mime=$(curl -fsSL -o /dev/null -w '%{content_type}' -H 'RSC: 1' -H 'Cookie: ph_test=1; foo=bar' "$base/")
 [[ "$mime" == text/x-component* ]]
+modified=$(curl -fsSI "$base/" | tr -d '\r' | sed -n 's/^Last-Modified: //ip')
+date -d "$modified" >/dev/null
+test -n "$modified"
+test "$(curl -sS -o /dev/null -w '%{http_code}' -H "If-Modified-Since: $modified" "$base/")" = 304
+test "$(curl -sS -o /dev/null -w '%{http_code}' -H "If-Modified-Since: $modified" -H 'If-None-Match: "stale"' "$base/")" = 200

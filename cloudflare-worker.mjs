@@ -76,11 +76,18 @@ const worker = {
       if (url.hostname !== SITE_HOST) headers.set("X-Robots-Tag", "noindex");
       const link = hints.get(url.pathname);
       if (link) headers.set("Link", link);
+      // Edge HTML transformations can strip ETags. Browsers can also
+      // validate against the deploy time. Exact equality handles rollbacks.
+      const modified =
+        env.VERSION?.timestamp && new Date(env.VERSION.timestamp).toUTCString();
+      if (modified) headers.set("Last-Modified", modified);
       const tags = request.headers.get("If-None-Match")?.split(/\s*,\s*/);
       if (
-        tags?.some(
-          (tag) => tag === "*" || tag === etag || tag === etag.slice(2),
-        )
+        tags
+          ? tags.some(
+              (tag) => tag === "*" || tag === etag || tag === etag.slice(2),
+            )
+          : modified && request.headers.get("If-Modified-Since") === modified
       ) {
         return new Response(null, { status: 304, headers });
       }
