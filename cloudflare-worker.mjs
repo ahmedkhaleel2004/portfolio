@@ -1,7 +1,41 @@
-// Entry of the Cloudflare Worker. It wraps the Worker OpenNext builds
-// (.open-next/worker.js) to keep three things Vercel's platform did:
-// the www redirect, the HSTS header, and pages that browsers always recheck.
-import openNext from "./.open-next/worker.js";
+// Documents are complete at build time. Keep the server and the incremental
+// cache off the path for normal page loads, even on a cold edge.
+import buildId from "./.next/BUILD_ID";
+import home from "./.next/server/app/index.html";
+import old from "./.next/server/app/old.html";
+import about from "./.next/server/app/old/about.html";
+import experience from "./.next/server/app/old/experience.html";
+import projects from "./.next/server/app/old/projects.html";
+
+const documents = new Map([
+  ["/", home],
+  ["/old", old],
+  ["/old/about", about],
+  ["/old/experience", experience],
+  ["/old/projects", projects],
+]);
+
+// Tell browsers what to start fetching before they parse the document.
+// Only take versioned, same-origin files from the build's own head.
+const hints = new Map();
+for (const [path, document] of documents) {
+  const head = document.slice(0, document.indexOf("</head>"));
+  const style = head.match(
+    /<link rel="stylesheet" href="(\/_next\/static\/[^"]+\.css)"/,
+  );
+  const font = head.match(
+    /<link rel="preload" href="(\/_next\/static\/[^"]+\.woff2)" as="font"/,
+  );
+  hints.set(
+    path,
+    [
+      style && `<${style[1]}>; rel=preload; as=style`,
+      font && `<${font[1]}>; rel=preload; as=font; crossorigin`,
+    ]
+      .filter(Boolean)
+      .join(", "),
+  );
+}
 
 const SITE_HOST = "ahmedkhaleel.com";
 const HSTS = "max-age=63072000";
@@ -24,6 +58,37 @@ const worker = {
       });
     }
 
+    const html = documents.get(url.pathname);
+    if (
+      html &&
+      (request.method === "GET" || request.method === "HEAD") &&
+      !request.headers.has("RSC") &&
+      !url.searchParams.has("_rsc")
+    ) {
+      const etag = `W/"${buildId}:${url.pathname}"`;
+      const headers = new Headers({
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": PAGE_CACHE_CONTROL,
+        "Strict-Transport-Security": HSTS,
+        ETag: etag,
+        Vary: "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Next-Url",
+      });
+      if (url.hostname !== SITE_HOST) headers.set("X-Robots-Tag", "noindex");
+      const link = hints.get(url.pathname);
+      if (link) headers.set("Link", link);
+      const tags = request.headers.get("If-None-Match")?.split(/\s*,\s*/);
+      if (
+        tags?.some(
+          (tag) => tag === "*" || tag === etag || tag === etag.slice(2),
+        )
+      ) {
+        return new Response(null, { status: 304, headers });
+      }
+      return new Response(request.method === "HEAD" ? null : html, { headers });
+    }
+
+    // Router requests, analytics, images, redirects and 404s still use Next.
+    const { default: openNext } = await import("./.open-next/worker.js");
     const response = await openNext.fetch(request, env, ctx);
     const headers = new Headers(response.headers);
     headers.set("Strict-Transport-Security", HSTS);

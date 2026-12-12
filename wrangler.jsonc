@@ -28,6 +28,9 @@
   "images": {
     "binding": "IMAGES",
   },
+  "rules": [
+    { "type": "Text", "globs": ["**/BUILD_ID", "**/*.html"], "fallthrough": true },
+  ],
   "observability": {
     "enabled": true,
   },

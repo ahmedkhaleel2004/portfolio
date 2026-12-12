@@ -13,7 +13,10 @@ bun run dev
 
 The site (ahmedkhaleel.com) runs on Cloudflare Workers, built with
 [OpenNext](https://opennext.js.org/cloudflare). Every page is prerendered at
-build time and ships with the Worker's static files.
+build time. The Worker serves the HTML directly with font and stylesheet
+preloads and a per-build ETag. Router requests, analytics and image resizing
+still use OpenNext. Add new static page paths to `cloudflare-worker.mjs`
+to give them the same fast path.
 
 - **Deploys:** a push to `main` deploys by itself through
   `.github/workflows/deploy.yml` (about two minutes). Pushes that only change
