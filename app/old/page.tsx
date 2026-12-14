@@ -37,7 +37,7 @@ function Home() {
         >
           GitDiagram
         </a>{" "}
-        to 750,000+ users and 19.5k+ stars ⭐.
+        to 800,000+ users and 20k+ stars ⭐.
       </p>
       <p className="mb-6">
         When I&apos;m not clicking on virtual heads 🎮 and improving myself 💪🏼,

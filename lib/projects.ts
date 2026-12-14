@@ -21,8 +21,8 @@ export interface Project {
 export const projects: Project[] = [
   {
     title: "GitDiagram",
-    desc: "Instantly visualize any GitHub repository as an interactive diagram. 750,000+ users, 19.8k+ stars.",
-    summary: "Visualize any codebase, 750k+ users, 19.8k+ stars",
+    desc: "Instantly visualize any GitHub repository as an interactive diagram. 800,000+ users, 20k+ stars.",
+    summary: "Visualize any codebase, 800k+ users, 20k+ stars",
     link: "https://gitdiagram.com",
     image: gitdiagramImage,
   },
