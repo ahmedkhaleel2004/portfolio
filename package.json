@@ -18,9 +18,9 @@
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
     "@fortawesome/free-brands-svg-icons": "^7.3.1",
     "@fortawesome/react-fontawesome": "^3.5.0",
-    "@opennextjs/cloudflare": "1.20.20",
-    "next": "^16.5.1",
-    "posthog-js": "^1.458.8",
+    "@opennextjs/cloudflare": "1.21.1",
+    "next": "^16.5.3",
+    "posthog-js": "^1.467.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-icons": "^5.7.0"
@@ -28,23 +28,23 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "eslint": "9.39.5",
-    "eslint-config-next": "^16.5.1",
-    "postcss": "^8.5.34",
-    "prettier": "^3.10.2",
+    "eslint-config-next": "^16.5.3",
+    "postcss": "^8.5.35",
+    "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
-    "wrangler": "4.173.1"
+    "wrangler": "4.176.0"
   },
   "overrides": {
-    "@babel/core": "7.29.17",
+    "@babel/core": "7.29.20",
     "dompurify": "3.5.1",
-    "flatted": "3.5.1",
-    "js-yaml": "4.3.2",
+    "flatted": "3.6.1",
+    "js-yaml": "4.3.3",
     "terser": "5.51.4",
-    "typescript-eslint": "8.75.0"
+    "typescript-eslint": "8.76.0"
   }
 }
